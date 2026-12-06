@@ -1,0 +1,16 @@
+# Python 虚拟环境
+.venv-k210/
+.venv/
+venv/
+
+# Python 缓存
+__pycache__/
+*.pyc
+*.pyo
+
+# 临时文件
+/tmp/
+*.log
+
+# macOS
+.DS_Store
