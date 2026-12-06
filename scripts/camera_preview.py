@@ -6,7 +6,7 @@ K210 MaixPy 屏幕 + 摄像头预览测试脚本
 
 注意：
 - 屏幕型号和摄像头型号需要根据你的实际硬件调整（见下方「配置区」）。
-- 本脚本默认按最常见配置：ST7789 屏幕 (240x240) + OV2640 摄像头。
+- 本脚本默认按你的硬件配置：Sipeed 2.4 寸 ST7789V 屏 (320x240) + GC0328 摄像头。
 - 跑不通时，脚本会打印明确的排查提示，按提示改配置即可。
 
 运行方式（三选一）：
@@ -23,20 +23,20 @@ import time
 # ============ 配置区（按你的硬件改这里） ============
 
 # --- 屏幕配置 ---
-# 常见屏幕型号对应的初始化参数：
-#   ST7789 (1.3/1.54 寸 240x240) : lcd.init(freq=15000000)  默认即 ST7789
-#   ILI9341 (2.4/2.8 寸 240x320) : lcd.init(type=2, freq=15000000)
-#   ST7735  (1.8 寸 128x160)     : lcd.init(type=3, freq=15000000)
-# 参数 type: 0=ST7789, 1=ILI9341, 2=ILI9341(不同方向), 3=ST7735 ... 以实际固件为准
-LCD_TYPE = 0          # 0 = ST7789（默认）
+# 你的屏幕：Sipeed 2.4 寸 LCD（KD024C-4 同款），驱动 ST7789V，分辨率 320x240
+# 正确初始化：lcd.init(type=1, freq=15000000)
+# 参数 type 对照（以 MaixPy 固件为准）：
+#   type=0 : 无 / 默认
+#   type=1 : 2.4 寸 ST7789V 屏（320x240，你用的这块）
+#   type=2 : 2.8 寸 ST7789V 屏（320x240，不同方向）
+LCD_TYPE = 1          # 1 = 2.4 寸 ST7789V（你的屏）
 LCD_FREQ = 15000000   # 屏幕时钟，单位 Hz
 
 # --- 摄像头配置 ---
-# 常见摄像头型号（对应 sensor 模块常量）：
-#   OV2640 : sensor.OV2640  （MaixPy 默认，最常见）
-#   OV7725 : sensor.OV7725
-#   OV9650 : sensor.OV9650
-CAMERA_MODEL = sensor.OV2640
+# 你的摄像头：GC0328（实测 sensor.reset() 后固件自动识别 id=0x9d, find gc0328）
+# 注意：本固件（MaixPy v0.6.2-minimum）的 sensor 模块没有 GC0328 型号常量，
+#      但 sensor.reset() 会自动探测并识别 GC0328，因此无需（也不能）显式指定型号。
+#      dir(sensor) 里只有 OV2640/OV7725/OV9650 三个型号常量，仅供其它摄像头参考。
 
 # --- 分辨率 / 格式 ---
 # 摄像头采集分辨率用 QVGA (320x240)，显示时缩放到屏幕
@@ -52,12 +52,14 @@ def main():
             lcd.init(freq=LCD_FREQ)
         else:
             lcd.init(type=LCD_TYPE, freq=LCD_FREQ)
+        # 2.4 寸 ST7789V 屏需要设置方向（YX_RLDU 为横屏）
+        lcd.direction(lcd.YX_RLDU)
         print("[OK] 屏幕初始化成功: %dx%d" % (lcd.width(), lcd.height()))
     except Exception as e:
         print("[FAIL] 屏幕初始化失败: %s" % e)
         print("  排查提示：")
         print("  1. 检查屏幕型号，修改配置区的 LCD_TYPE")
-        print("  2. 常见: ST7789 用 type=0, ILI9341 用 type=1/2, ST7735 用 type=3")
+        print("  2. 2.4寸 ST7789V 用 type=1, 2.8寸用 type=2")
         print("  3. 确认屏幕排线插对接口、插到位")
         raise
 
@@ -75,9 +77,9 @@ def main():
     except Exception as e:
         print("[FAIL] 摄像头初始化失败: %s" % e)
         print("  排查提示：")
-        print("  1. 检查摄像头型号，修改配置区的 CAMERA_MODEL")
-        print("  2. 确认摄像头排线插对接口（DVP 口）、金手指方向正确")
-        print("  3. 若屏幕能亮但摄像头失败，多半是摄像头型号或接线问题")
+        print("  1. 检查摄像头排线插对接口（DVP 口）、金手指方向正确")
+        print("  2. 确认摄像头型号（GC0328 靠自动识别，无需配置）")
+        print("  3. 若屏幕能亮但摄像头失败，多半是摄像头接线或供电问题")
         raise
 
     # 3. 实时预览循环
