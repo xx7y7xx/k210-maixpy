@@ -60,7 +60,9 @@ k210-maixpy/
 ├── .gitignore
 ├── docs/
 │   ├── flashing.md        # 烧录过程与踩坑记录（6 个坑）
-│   ├── classifier-1000.md # 1000 类物体分类（首个 KPU AI 视觉项目）
+│   ├── find-face.md       # 人脸检测（首个跑通的 KPU AI 视觉项目）
+│   ├── face-recognize.md  # 人脸识别（注册+认人，KPU 三模型，需 kmodel v4 固件）
+│   ├── classifier-1000.md # 1000 类物体分类（失败记录：模型超固件 KPU 内存）
 │   └── worklog/           # 本次会话按 task 拆分的工作记录
 │       ├── README.md        # 任务索引
 │       ├── 01-硬件识别与串口定位.md
@@ -70,23 +72,29 @@ k210-maixpy/
 │       └── 05-部署实时流与建仓库.md
 ├── firmware/
 │   ├── maixpy_default.bin   # v0.6.3 default（2.0 MB）
-│   ├── maixpy_minimum.bin   # v0.6.2 minimum（0.7 MB，实际烧录）
-│   └── mobilenet_0x300000.kfpkg  # 1000 类物体分类模型（3.6 MB，烧到 Flash 0x300000）
+│   ├── maixpy_minimum.bin   # v0.6.2 minimum（0.7 MB，仅 kmodel v3）
+│   ├── maixpy_minimum_kmodel_v4.bin  # v0.6.2 minimum + kmodel v4 支持（人脸识别用）
+│   ├── face_model_at_0x300000.kfpkg   # 人脸检测模型（336 KB，已烧录）
+│   ├── face_recognition.kfpkg  # 人脸识别三模型（检测/关键点/特征，绑机器码）
+│   └── mobilenet_0x300000.kfpkg  # 1000 类分类模型（3.6 MB，超内存，勿用）
 └── scripts/
     ├── camera_preview.py    # 屏幕 + 摄像头实时预览
-    ├── classifier_1000.py   # 1000 类物体分类（需模型 + labels.txt）
-    ├── labels.txt           # 1000 类标签（ImageNet，随脚本上传板子）
+    ├── find_face.py         # 人脸检测（官方脚本，已部署）
+    ├── face_recognize.py    # 人脸识别（三模型 + BOOT 键注册，已部署）
+    ├── classifier_1000.py   # 1000 类物体分类（超内存，勿用）
+    ├── labels.txt           # 1000 类标签（ImageNet，1000 类分类遗留）
     ├── flash.sh             # 一键烧录脚本
     └── read_serial.py       # 串口读取工具（处理 DTR/RTS）
 ```
 
 ## 当前状态
 
-- ✅ K210 已烧 MaixPy v0.6.2-minimum 固件
+- ✅ K210 已烧 MaixPy 固件（当前为 **kmodel v4 支持版**，用于人脸识别）
 - ✅ 屏幕（ST7789V）正常点亮
 - ✅ 摄像头（GC0328）实时预览跑通
-- ✅ `/flash/main.py` 已部署，上电自动运行实时视频流
-- ⬜ 1000 类物体分类（首个 KPU AI 项目）：脚本已备好，待烧模型 + 上传 labels.txt，见 [docs/classifier-1000.md](docs/classifier-1000.md)
+- ✅ **人脸检测**已跑通（`find_face.py`，见 [docs/find-face.md](docs/find-face.md)）
+- ✅ **人脸识别**已跑通（`face_recognize.py`，注册+认人，见 [docs/face-recognize.md](docs/face-recognize.md)）
+- ⬜ 20 类检测、二维码识别等后续方向
 - ⬜ 板载 ESP32-WROOM-32 尚未刷固件（esptool 待装）
 
 ## 快速开始
@@ -126,18 +134,22 @@ bash scripts/flash.sh firmware/maixpy_minimum.bin
 
 ## 固件
 
-当前固件：**MaixPy v0.6.2-minimum**（实际烧录版本；K210 系列最后维护版本，2024-06）
+当前固件：**MaixPy v0.6.2-minimum + kmodel v4 支持**（人脸识别需要；K210 系列最后维护版本）
 
 | 文件 | 大小 | MD5 | 说明 |
 |------|------|-----|------|
-| `firmware/maixpy_minimum.bin` | 717,952 字节 | `65ccebd4ad83a6ea7ff74496c1084424` | minimum 版，实际烧录 |
+| `firmware/maixpy_minimum.bin` | 717,952 字节 | `65ccebd4ad83a6ea7ff74496c1084424` | minimum 版，仅 kmodel v3 |
+| `firmware/maixpy_minimum_kmodel_v4.bin` | 1,071,232 字节 | `842ee7cc65385d3197088b5d072920c9` | minimum + kmodel v4，人脸识别用 |
 | `firmware/maixpy_default.bin` | 2,116,288 字节 | `d62f2a86848d8157d5034f0c1721b360` | default 版，含更多模块 |
 
-> 注：两版 GC 堆大小相同（512KB）。目录名虽为 `maixpy_v0.6.3_2`，但启动 banner 显示实际版本是 `MicroPython v0.6.2-89-gd8901fd22`，以启动 banner 为准。
+> 启动 banner 以实际为准：kmodel v4 版显示 `MicroPython v0.6.2-32-gf1cc361a5`。
 
 固件下载源：Sipeed 官方下载站 `dl.sipeed.com` → `MAIX/MaixPy/release/master/maixpy_v0.6.3_2_gd8901fd22/`
 
 ## 详细文档
 
 - [烧录过程与踩坑记录](docs/flashing.md)
+- [人脸检测](docs/find-face.md)
+- [人脸识别（注册+认人）](docs/face-recognize.md)
+- [1000 类物体分类（失败记录）](docs/classifier-1000.md)
 - [本次会话 Worklog（按 task 拆分）](docs/worklog/README.md)
