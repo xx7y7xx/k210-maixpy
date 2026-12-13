@@ -17,40 +17,30 @@ Sipeed M1 (K210) + ESP32-WROOM-32（Maixduino 底板）开发板的 MaixPy 固�
 
 板背丝印：`ZV-SP-H-GA4.4 Sipeed024-H2441`。
 
-## 目录结构
+### USB 设备信息
 
-```
-k210-maixpy/
-├── README.md              # 项目总览（本文）
-├── requirements.txt       # Python 依赖
-├── .gitignore
-├── docs/
-│   ├── flashing.md        # 烧录过程与踩坑记录（6 个坑）
-│   └── worklog/           # 本次会话按 task 拆分的工作记录
-│       ├── README.md        # 任务索引
-│       ├── 01-硬件识别与串口定位.md
-│       ├── 02-工具安装与固件烧录.md
-│       ├── 03-屏幕摄像头点亮.md
-│       ├── 04-OOM死锁排查.md
-│       └── 05-部署实时流与建仓库.md
-├── firmware/
-│   ├── maixpy_default.bin   # v0.6.3 default（2.0 MB）
-│   └── maixpy_minimum.bin   # v0.6.2 minimum（0.7 MB，实际烧录）
-└── scripts/
-    ├── camera_preview.py  # 屏幕 + 摄像头实时预览
-    ├── flash.sh           # 一键烧录脚本
-    └── read_serial.py     # 串口读取工具（处理 DTR/RTS）
-```
+| 项目 | 值 |
+|------|-----|
+| 产品名 | Sipeed-Debug |
+| 厂商 | Kongou Hikari（Sipeed 的 USB 厂商别名） |
+| USB Vendor ID | `0x0403`（FTDI） |
+| USB Product ID | `0x6010` |
+| 序列号 | `0032000000` |
 
-## 当前状态
+两个串口来自**单颗 FTDI FT2232 双串口芯片**（不是两颗独立芯片），`00000` / `00001` 是芯片内部两个通道。
 
-- ✅ K210 已烧 MaixPy v0.6.2-minimum 固件
-- ✅ 屏幕（ST7789V）正常点亮
-- ✅ 摄像头（GC0328）实时预览跑通
-- ✅ `/flash/main.py` 已部署，上电自动运行实时视频流
-- ⬜ 板载 ESP32-WROOM-32 尚未刷固件（esptool 待装）
+### K210 ISP 引脚（Sipeed 官方定义）
 
-## 串口映射（重要）
+| 引脚 | 功能 |
+|------|------|
+| `BOOT` | `IO_16`（拉低进 ISP 模式，拉高从 Flash 启动） |
+| `ISP_RX` | `IO_4` |
+| `ISP_TX` | `IO_5` |
+| 波特率 | **115200, 8N1** |
+
+> M1 是**纯模组**（邮票孔封装），无板载 USB 转串口——FTDI 双串口由底板（Dock）提供。
+
+### 串口映射（重要）
 
 | 串口设备 | 用途 |
 |----------|------|
@@ -60,6 +50,44 @@ k210-maixpy/
 波特率：**115200**
 
 > 注意：K210 的 ISP 串口和调试串口**复用同一路**（Maixduino 硬件设计）。烧录走 ISP 模式，正常运行时同一个口输出 MaixPy REPL。
+
+## 目录结构
+
+```
+k210-maixpy/
+├── README.md              # 项目总览（本文）
+├── requirements.txt       # Python 依赖
+├── .gitignore
+├── docs/
+│   ├── flashing.md        # 烧录过程与踩坑记录（6 个坑）
+│   ├── classifier-1000.md # 1000 类物体分类（首个 KPU AI 视觉项目）
+│   └── worklog/           # 本次会话按 task 拆分的工作记录
+│       ├── README.md        # 任务索引
+│       ├── 01-硬件识别与串口定位.md
+│       ├── 02-工具安装与固件烧录.md
+│       ├── 03-屏幕摄像头点亮.md
+│       ├── 04-OOM死锁排查.md
+│       └── 05-部署实时流与建仓库.md
+├── firmware/
+│   ├── maixpy_default.bin   # v0.6.3 default（2.0 MB）
+│   ├── maixpy_minimum.bin   # v0.6.2 minimum（0.7 MB，实际烧录）
+│   └── mobilenet_0x300000.kfpkg  # 1000 类物体分类模型（3.6 MB，烧到 Flash 0x300000）
+└── scripts/
+    ├── camera_preview.py    # 屏幕 + 摄像头实时预览
+    ├── classifier_1000.py   # 1000 类物体分类（需模型 + labels.txt）
+    ├── labels.txt           # 1000 类标签（ImageNet，随脚本上传板子）
+    ├── flash.sh             # 一键烧录脚本
+    └── read_serial.py       # 串口读取工具（处理 DTR/RTS）
+```
+
+## 当前状态
+
+- ✅ K210 已烧 MaixPy v0.6.2-minimum 固件
+- ✅ 屏幕（ST7789V）正常点亮
+- ✅ 摄像头（GC0328）实时预览跑通
+- ✅ `/flash/main.py` 已部署，上电自动运行实时视频流
+- ⬜ 1000 类物体分类（首个 KPU AI 项目）：脚本已备好，待烧模型 + 上传 labels.txt，见 [docs/classifier-1000.md](docs/classifier-1000.md)
+- ⬜ 板载 ESP32-WROOM-32 尚未刷固件（esptool 待装）
 
 ## 快速开始
 
