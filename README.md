@@ -76,11 +76,13 @@ k210-maixpy/
 │   ├── maixpy_minimum_kmodel_v4.bin  # v0.6.2 minimum + kmodel v4 支持（人脸识别用）
 │   ├── face_model_at_0x300000.kfpkg   # 人脸检测模型（336 KB，已烧录）
 │   ├── face_recognition.kfpkg  # 人脸识别三模型（检测/关键点/特征，绑机器码）
-│   └── mobilenet_0x300000.kfpkg  # 1000 类分类模型（3.6 MB，超内存，勿用）
+│   └── yolo20.kfpkg            # 20 类目标检测模型（YOLOv2-tiny，绑机器码）
 └── scripts/
     ├── camera_preview.py    # 屏幕 + 摄像头实时预览
     ├── find_face.py         # 人脸检测（官方脚本，已部署）
     ├── face_recognize.py    # 人脸识别（三模型 + BOOT 键注册，已部署）
+    ├── yolo20_detect.py     # 20 类目标检测（已部署）
+    ├── yolo20_labels.txt    # 20 类检测标签
     ├── classifier_1000.py   # 1000 类物体分类（超内存，勿用）
     ├── labels.txt           # 1000 类标签（ImageNet，1000 类分类遗留）
     ├── flash.sh             # 一键烧录脚本
@@ -94,7 +96,8 @@ k210-maixpy/
 - ✅ 摄像头（GC0328）实时预览跑通
 - ✅ **人脸检测**已跑通（`find_face.py`，见 [docs/find-face.md](docs/find-face.md)）
 - ✅ **人脸识别**已跑通（`face_recognize.py`，注册+认人，见 [docs/face-recognize.md](docs/face-recognize.md)）
-- ⬜ 20 类检测、二维码识别等后续方向
+- ✅ **20 类目标检测**已跑通（`yolo20_detect.py`，YOLOv2-tiny，框出物体+英文类别）
+- ⬜ 二维码识别等后续方向
 - ⬜ 板载 ESP32-WROOM-32 尚未刷固件（esptool 待装）
 
 ## 快速开始
